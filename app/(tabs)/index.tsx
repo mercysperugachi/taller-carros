@@ -1,7 +1,10 @@
 import { useState } from 'react'
-import {View, Text, TextInput,Button, FlatList} from 'react-native'
+import {View, Text, TextInput,Button, FlatList, Alert} from 'react-native'
 import { carrosService } from '../../src/api/carros.service'
 import { useCarros, useAgregarCarro } from '../../src/hooks/useCarros'
+
+// Importar authApi
+import { authApi } from '@/src/features/auth/api/authApi';
 
 // Componente principal de la App
 // Maneje el input de la marca con el estado local
@@ -22,8 +25,23 @@ export default function App() {
     agregarMutation.mutate(marca,{onSuccess: ()=> setMarca('')})
   }
 
+  // Función para cerrar sesión
+  const cerrarSesion = async () => {
+    try {
+      await authApi.signOut();
+      // El _layout.tsx detectará el cambio automáticamente y te enviará al login
+    } catch (error: any) {
+      Alert.alert('Error', error.message);
+    }
+  };
+
   return (
     <View style={{flex:1, paddingTop:60}}>
+      {/* Botón de Logout arriba */}
+      <View style={{ marginBottom: 20 }}>
+        <Button title="Cerrar Sesión" color="red" onPress={cerrarSesion} />
+      </View>
+      
       <TextInput
         value= {marca}
         onChangeText={setMarca}
