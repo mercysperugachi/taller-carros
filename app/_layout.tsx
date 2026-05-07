@@ -1,24 +1,23 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+// Importar Stack desde expo-router que defina la navegacion
+// importar el queryClient y queryClienteProvider desde tanstank
+// con esto se puede configurar y proveedor el cliente de querys
+// y koos dentro de toda la app
+import { Stack } from 'expo-router'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
+// crear una instancia de QueryCliente, y un objeto que administre la cache y el ciclo de vida
+// de las querys/mutations
 
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+const qc = new QueryClient()
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
-
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
-  );
+// Componente Layout, envolver la navegacion (Stack) dentro del Provider
+// con esto todos los compónente hijos pueden usar useQuery y useMutation
+// es el punto de integracion entre tanStack y navegacion con EXPO
+export default function Layout() {
+  return(
+    <QueryClientProvider client={qc}>
+      <Stack />
+    </QueryClientProvider>
+  
+  )
 }
